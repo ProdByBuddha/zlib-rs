@@ -1,0 +1,40 @@
+name: Verify the insertion threshold attribution
+on:
+  push:
+    branches: [evidence/zlib-rs-651]
+    paths: ['.github/workflows/verify-attribution.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'ProdByBuddha/zlib-rs'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Trace the threshold back to both patches
+        shell: bash
+        run: |
+          set -euo pipefail
+          for commit in zlib-ng/zlib-ng/commits/3f92068b5d4bbcd3ce6ed280262cf6b373ab0beb trifectatechfoundation/zlib-rs/commits/b9d57181a9a57f20af674be5c87509ac7b7523cf; do
+            curl -fsSL --retry 4 "https://api.github.com/repos/$commit" -o patch.json
+            jq -r '"commit " + .sha[0:12] + " by " + .author.login' patch.json
+            jq -r '.files[] | select(.filename|endswith("medium.c") or endswith("medium.rs")) | .patch' patch.json | grep '^+.*16 \* .*max_insert_length'
+          done
+      - name: Compare the proposed change to the original source
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=7daf3c0d95f2ea56a464d0b71097e7079bf43430
+          head=b43b9db4f519f66d36f85fb1e77b52dc50726369
+          mkdir source
+          curl -fsSL --retry 4 "https://codeload.github.com/$GITHUB_REPOSITORY/tar.gz/$head" | tar -xz --strip-components=1 -C source
+          file=zlib-rs/src/deflate/algorithm/medium.rs
+          curl -fsSL --retry 4 "https://raw.githubusercontent.com/trifectatechfoundation/zlib-rs/$base/$file" -o base.rs
+          sed '/^[[:space:]]*\/\//d' base.rs > before.txt
+          sed '/^[[:space:]]*\/\//d' "source/$file" > after.txt
+          cmp before.txt after.txt
+          echo 'medium.rs matches the base after removing line comments'
+          sha256sum before.txt after.txt
+      - name: Test the PR commit on Linux x86_64
+        working-directory: source
+        run: cargo test --locked -p zlib-rs
