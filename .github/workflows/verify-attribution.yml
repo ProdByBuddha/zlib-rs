@@ -15,10 +15,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for commit in zlib-ng/zlib-ng/commits/3f92068b5d4bbcd3ce6ed280262cf6b373ab0beb trifectatechfoundation/zlib-rs/commits/b9d57181a9a57f20af674be5c87509ac7b7523cf; do
-            curl -fsSL --retry 4 "https://api.github.com/repos/$commit" -o patch.json
-            jq -r '"commit " + .sha[0:12] + " by " + .author.login' patch.json
-            jq -r '.files[] | select(.filename|endswith("medium.c") or endswith("medium.rs")) | .patch' patch.json | grep '^+.*16 \* .*max_insert_length'
+          for commit in zlib-ng/zlib-ng/commit/3f92068b5d4bbcd3ce6ed280262cf6b373ab0beb trifectatechfoundation/zlib-rs/commit/b9d57181a9a57f20af674be5c87509ac7b7523cf; do
+            curl -fsSL --retry 4 "https://github.com/$commit.patch" -o source.patch
+            echo "$commit"
+            grep '^+.*16 \* .*max_insert_length' source.patch
           done
       - name: Compare the proposed change to the original source
         shell: bash
