@@ -1,0 +1,9 @@
+zlib-ng/zlib-ng/commit/3f92068b5d4bbcd3ce6ed280262cf6b373ab0beb
++    if (match.match_length <= 16 * s->max_insert_length && s->lookahead >= WANT_MIN_MATCH) {
+trifectatechfoundation/zlib-rs/commit/b9d57181a9a57f20af674be5c87509ac7b7523cf
++    if usize::from(m.match_length) <= 16 * state.max_insert_length()
+medium.rs matches the base after removing line comments
+f9b6145cf6eb41ad3f25e1c4b1212b58723fbe45a733bc603d9d9ff825c93fbb  before.txt
+f9b6145cf6eb41ad3f25e1c4b1212b58723fbe45a733bc603d9d9ff825c93fbb  after.txt
+test result: ok. 88 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
